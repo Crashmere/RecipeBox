@@ -373,7 +373,6 @@
 /* Main Content Area */
 .wb-content {
   padding: 24px 32px 32px;
-  max-width: 1180px;
   width: 100%;
 }
 
@@ -421,7 +420,7 @@
 /* ---------- Recipe Card Grid (Workbench Style) ---------- */
 .wb-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 20px;
 }
 
@@ -679,6 +678,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-width: 1120px;
 }
 
 .wb-list-row {
@@ -805,6 +805,7 @@
   align-items: center;
   gap: 28px;
   padding: 36px 40px;
+  max-width: 960px;
   border-radius: var(--rb-radius-xl);
   background: linear-gradient(125deg, #f6efe2 0%, #f0e6d5 100%);
   border: 1px solid #e8dcc8;
@@ -1027,15 +1028,12 @@
   }
 
   .wb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
     gap: 16px;
   }
 }
 
 @media (max-width: 1040px) {
-  .wb-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .wb-search-kbd {
     display: none;
   }
