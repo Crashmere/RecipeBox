@@ -10,7 +10,9 @@ const route = useRoute();
 const desktopMenuOpen = ref(false);
 const isMobile = ref(false);
 
-const isWorkbench = computed(() => Boolean(route.meta.workbench));
+const hideHeader = computed(() =>
+  Boolean(route.meta.workbench || route.meta.hideHeader),
+);
 const isPantrySection = computed(() => route.path.startsWith("/pantry"));
 const isRecipeSection = computed(
   () => !isPantrySection.value && route.path !== "/trash",
@@ -59,7 +61,7 @@ function toggleMore() {
 <template>
   <a class="skip" href="#main">跳到内容</a>
 
-  <header class="site-header" :class="{ 'workbench-hidden': isWorkbench }">
+  <header class="site-header" :class="{ 'workbench-hidden': hideHeader }">
     <div class="header-inner">
       <RouterLink to="/" class="brand">
         <img :src="base + 'recipebox.svg'" alt="" />

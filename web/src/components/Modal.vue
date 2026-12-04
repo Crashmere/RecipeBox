@@ -1,13 +1,7 @@
-<script lang="ts">
-// Shared open-modal counter so nested modals (e.g. photo preview inside log modal)
-// keep body scroll locked until the last modal closes.
-let openModalCount = 0;
-let savedBodyOverflow = "";
-</script>
-
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import Icon from "./Icon.vue";
+import { lockBodyScroll, unlockBodyScroll } from "../scrollLock";
 
 defineProps<{
   title: string;
@@ -23,19 +17,12 @@ let previous: HTMLElement | null = null;
 
 onMounted(() => {
   previous = document.activeElement as HTMLElement | null;
-  if (openModalCount === 0) {
-    savedBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-  }
-  openModalCount++;
+  lockBodyScroll();
   dialog.value?.showModal();
 });
 
 onBeforeUnmount(() => {
-  openModalCount = Math.max(0, openModalCount - 1);
-  if (openModalCount === 0) {
-    document.body.style.overflow = savedBodyOverflow;
-  }
+  unlockBodyScroll();
   if (previous && document.contains(previous)) {
     previous.focus();
   }

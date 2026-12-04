@@ -10,12 +10,20 @@
     - `web/src/styles/shell.css`: Context-aware desktop sticky header (hidden on `meta.workbench` list pages, shown on Detail/Editor/Trash/Pantry), responsive overflow popover / mobile bottom sheet, mobile bottom navigation with elevated smart center `+` FAB (`<= 760px`), and pill toast.
     - `web/src/styles/modal.css`: Native `<dialog>` modal with `sheet` mobile bottom-sheet mode (drag handle pill + slide-up transition), `compact`/`wide` variants, and stacked scroll-lock safety.
     - `web/src/styles/library.css`: Kitchen Workbench layout (left warm directory sidebar, sticky command bar, custom sort popover, grid/list toggle, category-tinted index-card placeholders, interactive "今天吃什么" picker).
-    - `web/src/style.css`: Entry point importing the modular stylesheets and retaining legacy page styles for Modules 2–4 until migrated.
+    - `web/src/styles/detail.css`: Module 2 Stovetop Focus Deck & Cooking Theater styles (floating/sticky glass top bar, hero gallery & index-card hero, tactile prep tiles, in-place focus step cards, cook log timeline, multi-photo lightbox, and dual-theme fullscreen cooking theater).
+    - `web/src/style.css`: Entry point importing the modular stylesheets and retaining legacy page styles for Modules 3–4 until migrated.
 - **Shared Reusable Components & Conventions**:
+  - `web/src/scrollLock.ts`: Shared stacked open-dialog body scroll-lock counter (`lockBodyScroll` / `unlockBodyScroll`) used by `Modal.vue`, `CookingTheater.vue`, and `PhotoLightbox.vue`.
+  - `web/src/categoryStyle.ts`: Shared category-tinted index-card palette (`indexCardStyle`) used by `Library.vue` and `Detail.vue`.
+  - `web/src/cookingUtils.ts`: Step duration parser (`parseStepDuration`), countdown formatter, Web Audio timer chime, and per-recipe `sessionStorage` cooking session persistence (`loadCookSession` / `saveCookSession` / `clearCookSession`).
   - `web/src/components/Modal.vue`: Supports `title`, `subtitle`, `wide`, `compact`, `sheet`, stacked open-modal body scroll-lock counter, `Esc` and backdrop dismissal.
-  - `web/src/components/Icon.vue`: Unified 24×24 stroke SVG icon set (extended with `grid`, `list`, `sparkle`, `arrowRight`).
+  - `web/src/components/CookingTheater.vue`: Fullscreen native `<dialog>` cooking mode with Wake Lock toggle, Warm Paper / Dark Stovetop dual theme, auto-detected + manual countdown timer, slide-over ingredient drawer, keyboard `←/→/Esc` & touch swipe.
+  - `web/src/components/PhotoLightbox.vue`: Multi-photo fullscreen lightbox with `←/→`, touch swipe, caption, and thumbnail strip.
+  - `web/src/components/CookLogModal.vue`: Bottom-sheet cook log form with 5-star rating, quick flavor prompt chips, `>= 16px` mobile inputs, and `<Photos cooking />`.
+  - `web/src/components/Icon.vue`: Unified 24×24 stroke SVG icon set (extended with `grid`, `list`, `sparkle`, `arrowRight`, `sun`, `moon`, `expand`, `play`, `pause`).
   - `web/src/shell.ts`: Shared `moreSheetOpen` ref so compact page headers (e.g. mobile Library) open the single shared App Shell overflow bottom sheet.
   - `web/src/api.ts`: Composes caller `AbortSignal` with request timeout via `AbortSignal.any` without masking intentional aborts.
+  - `web/src/main.ts` & `web/src/App.vue`: Supports `meta.workbench` and `meta.hideHeader` to hide `.site-header` on pages with bespoke workbench or floating capsule bars.
 - **Shared Interaction Invariants**:
   - Preserve `BASE_URL = "/recipebox/"` and Go embedded SPA fallback behavior.
   - Keep `web/src/keyboard.ts` global interception of ordinary `Tab` / `Shift+Tab` and suppress default focus rings/shadows/focus-only color shifts per `AGENTS.md` and server-operations web keyboard/focus conventions.
@@ -34,8 +42,8 @@
 | Order | Module | Scope / Key Files | Tier | Status | Notes |
 |---|---|---|---|---|---|
 | 1 | Global Design System, App Shell & Recipe Library | `web/src/styles/*`, `web/src/style.css`, `web/src/shell.ts`, `web/src/api.ts`, `web/src/main.ts`, `web/src/App.vue`, `web/src/components/Modal.vue`, `web/src/components/Icon.vue`, `web/src/pages/Library.vue` | L3 | `completed` | Concept B (Kitchen Workbench) implemented & verified on `1440×900`, `1100×800`, and `390×844` (zero console/network errors, zero overflow, all mobile touch targets `>= 44px`, URL sync + Back preservation, optimistic favorites, `/` shortcut, card/list toggle, index-card placeholders, interactive "今天吃什么" modal/sheet, smart mobile `+` FAB). |
-| 2 | Recipe Detail, Cooking Mode & Cook Logs | `web/src/pages/Detail.vue` (and extracted detail/cooking/log components + `web/src/styles/detail.css`) | L3 | `next` | Immersive kitchen-ready cooking mode, interactive ingredient checklist, photo gallery/lightbox, cooking diary timeline & bottom-sheet log entry |
-| 3 | Recipe & Pantry Editor + Photo Uploader | `web/src/pages/Editor.vue`, `web/src/components/Photos.vue` | L2 | `pending` | Separate/clarify recipe vs pantry mental models, streamlined ingredient/step editing & reordering, upgraded photo management and sticky save/conflict UX |
+| 2 | Recipe Detail, Cooking Mode & Cook Logs | `web/src/pages/Detail.vue`, `web/src/styles/detail.css`, `web/src/components/CookingTheater.vue`, `web/src/components/PhotoLightbox.vue`, `web/src/components/CookLogModal.vue`, `web/src/cookingUtils.ts`, `web/src/categoryStyle.ts`, `web/src/scrollLock.ts` | L3 | `completed` | Concept C (Stovetop Focus Deck & Cooking Theater) implemented & verified on `1440×900`, `1100×800`, and `390×844` (0 console/network errors, 0 horizontal overflow, 21/21 mobile touch targets `>= 44px`, `>= 16px` mobile inputs, floating/sticky glass top bar, Index-Card Hero for photo-less recipes, tactile prep tiles with `sessionStorage` persistence, in-place focus step cards, dual-theme Cooking Theater with Wake Lock + countdown timer + ingredient drawer, multi-photo Lightbox, timeline Cook Logs + bottom-sheet modal). |
+| 3 | Recipe & Pantry Editor + Photo Uploader | `web/src/pages/Editor.vue`, `web/src/components/Photos.vue` | L2 | `next` | Separate/clarify recipe vs pantry mental models, streamlined ingredient/step editing & reordering, upgraded photo management and sticky save/conflict UX |
 | 4 | Pantry Dashboard & Trash | `web/src/pages/Pantry.vue`, `web/src/pages/Trash.vue` | L2 | `pending` | Plug Pantry into Kitchen Workbench sidebar pattern, expiry urgency hierarchy, linked stat filters, frictionless consume/undo & quick restock ergonomics, refined trash recovery view |
 
 Status lifecycle: `pending` -> `auditing` -> `prototyping` -> `aligned` -> `verified` -> `completed`

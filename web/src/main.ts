@@ -13,7 +13,7 @@ const router = createRouter({
   routes: [
     { path: "/", component: Library, meta: { workbench: true } },
     { path: "/new", component: Editor },
-    { path: "/recipes/:id", component: Detail },
+    { path: "/recipes/:id", component: Detail, meta: { hideHeader: true } },
     { path: "/edit/:id", component: Editor },
     { path: "/pantry", component: Pantry },
     { path: "/pantry/new", component: Editor },
