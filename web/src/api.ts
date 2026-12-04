@@ -21,12 +21,20 @@ export async function api<T>(
   timeout = 120000,
 ): Promise<T> {
   let r: Response;
+  const timeoutSignal = AbortSignal.timeout(timeout);
+  const signal =
+    init?.signal && typeof AbortSignal.any === "function"
+      ? AbortSignal.any([init.signal, timeoutSignal])
+      : init?.signal || timeoutSignal;
   try {
     r = await fetch(base + "api/" + path, {
       ...init,
-      signal: AbortSignal.timeout(timeout),
+      signal,
     });
-  } catch {
+  } catch (err) {
+    if (init?.signal?.aborted) {
+      throw err;
+    }
     throw new ApiError("网络连接中断，输入已保留。请检查网络后重试。", 0);
   }
   if (!r.ok) {

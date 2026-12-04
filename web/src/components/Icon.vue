@@ -29,6 +29,10 @@ const paths: Record<string, string> = {
   leaf: "M20 3C8 2 1 6 5 16c10 4 16-1 15-13ZM4 21 16 8",
   users:
     "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M18 8a4 4 0 0 1 0 7M22 21v-2a4 4 0 0 0-3-4",
+  grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z",
+  arrowRight: "M5 12h14m-6-6 6 6-6 6",
 };
 </script>
 <template>

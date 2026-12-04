@@ -11,7 +11,7 @@ import "./keyboard";
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: "/", component: Library },
+    { path: "/", component: Library, meta: { workbench: true } },
     { path: "/new", component: Editor },
     { path: "/recipes/:id", component: Detail },
     { path: "/edit/:id", component: Editor },
