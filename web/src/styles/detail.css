@@ -1618,6 +1618,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .dt-prompt-chip {
+    min-height: 44px;
+    padding: 6px 13px;
+  }
+
   .dt-lightbox-shell {
     padding: 14px;
   }

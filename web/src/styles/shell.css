@@ -256,6 +256,10 @@
     z-index: var(--z-nav);
   }
 
+  .mobile-nav.mobile-nav-hidden {
+    display: none;
+  }
+
   .mobile-nav-link {
     display: flex;
     flex-direction: column;

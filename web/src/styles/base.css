@@ -154,6 +154,56 @@ input[type="checkbox"] {
   accent-color: var(--rb-red);
 }
 
+.field {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 18px;
+  line-height: 1.6;
+  color: var(--rb-ink-2);
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field input,
+.field textarea,
+.field .date-input {
+  display: block;
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+.date-input {
+  border: 1px solid var(--rb-border-strong);
+  border-radius: var(--rb-radius-sm);
+  background: var(--rb-surface);
+  padding: 0;
+  min-width: 0;
+  min-height: 46px;
+  overflow: hidden;
+  display: block;
+}
+
+.date-input input {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 13px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  box-shadow: none;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.date-input input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 /* Standard buttons */
 .btn {
   display: inline-flex;
@@ -394,6 +444,18 @@ input[type="checkbox"] {
 @media (max-width: 760px) {
   body {
     padding-bottom: calc(var(--rb-mobile-nav-h) + env(safe-area-inset-bottom));
+  }
+
+  body.rb-no-mobile-nav {
+    --nav: 0px;
+    padding-bottom: 0;
+  }
+
+  input,
+  select,
+  textarea,
+  .date-input input {
+    font-size: 16px;
   }
 
   .page {

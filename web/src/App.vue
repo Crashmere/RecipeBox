@@ -13,6 +13,14 @@ const isMobile = ref(false);
 const hideHeader = computed(() =>
   Boolean(route.meta.workbench || route.meta.hideHeader),
 );
+const hideMobileNav = computed(() => Boolean(route.meta.hideMobileNav));
+watch(
+  hideMobileNav,
+  (v) => {
+    document.body.classList.toggle("rb-no-mobile-nav", v);
+  },
+  { immediate: true },
+);
 const isPantrySection = computed(() => route.path.startsWith("/pantry"));
 const isRecipeSection = computed(
   () => !isPantrySection.value && route.path !== "/trash",
@@ -39,6 +47,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   mq?.removeEventListener("change", syncViewport);
+  document.body.classList.remove("rb-no-mobile-nav");
 });
 
 watch(
@@ -127,7 +136,11 @@ function toggleMore() {
     <RouterView :key="route.path" />
   </main>
 
-  <nav class="mobile-nav" aria-label="手机导航">
+  <nav
+    class="mobile-nav"
+    :class="{ 'mobile-nav-hidden': hideMobileNav }"
+    aria-label="手机导航"
+  >
     <RouterLink
       to="/"
       class="mobile-nav-link"
