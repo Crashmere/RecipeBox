@@ -830,14 +830,11 @@ function goPicked() {
               <h3 class="wb-card-title">{{ e.name }}</h3>
               <div v-if="e.tags.length" class="wb-card-tags">
                 <span
-                  v-for="tag in e.tags.slice(0, 4)"
+                  v-for="tag in e.tags"
                   :key="tag"
                   class="wb-card-tag"
                 >
                   # {{ tag }}
-                </span>
-                <span v-if="e.tags.length > 4" class="wb-card-tag is-more rb-num">
-                  +{{ e.tags.length - 4 }}
                 </span>
               </div>
               <p v-else-if="e.ingredients.length || e.notes" class="wb-card-sub">
@@ -850,6 +847,7 @@ function goPicked() {
                     : e.notes
                 }}
               </p>
+              <div v-else class="wb-card-sub-spacer" aria-hidden="true" />
               <div class="wb-card-foot rb-num">
                 <span>
                   <Icon name="clock" :size="14" />{{
