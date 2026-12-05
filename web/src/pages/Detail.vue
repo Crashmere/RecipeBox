@@ -332,24 +332,57 @@ function onDocumentClick(e: MouseEvent) {
 
 function onWindowKeydown(e: KeyboardEvent) {
   if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
-  if (e.key !== "Escape") return;
-  if (moreOpen.value) {
-    moreOpen.value = false;
+  if (e.key === "Escape") {
+    if (moreOpen.value) {
+      moreOpen.value = false;
+      return;
+    }
+    if (
+      theaterOpen.value ||
+      logOpen.value ||
+      confirmDelete.value ||
+      removeLog.value ||
+      lightbox.value ||
+      moreSheetOpen.value ||
+      document.querySelector("dialog[open]")
+    ) {
+      return;
+    }
+    e.preventDefault();
+    goBack();
     return;
   }
   if (
-    theaterOpen.value ||
-    logOpen.value ||
-    confirmDelete.value ||
-    removeLog.value ||
-    lightbox.value ||
-    moreSheetOpen.value ||
-    document.querySelector("dialog[open]")
+    (e.key === "e" || e.key === "E") &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    entry.value?.id
   ) {
-    return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    if (
+      theaterOpen.value ||
+      logOpen.value ||
+      confirmDelete.value ||
+      removeLog.value ||
+      lightbox.value ||
+      moreSheetOpen.value ||
+      document.querySelector("dialog[open]")
+    ) {
+      return;
+    }
+    e.preventDefault();
+    router.push("/edit/" + entry.value.id);
   }
-  e.preventDefault();
-  goBack();
 }
 
 function setupHeroObserver() {
