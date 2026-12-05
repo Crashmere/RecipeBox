@@ -12,8 +12,9 @@ import (
 
 	"os"
 	"path/filepath"
-
+	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 const applicationID = 1380077378
@@ -194,6 +195,52 @@ func apply(ctx context.Context, tx *sql.Tx, id, key, fp string, in WriteInput) (
 			return nil, fail(409, "quantity", "已经吃完了，可以编辑数量补货")
 		}
 		r.Quantity--
+	case "pantry_adjust":
+		if r.Kind != "pantry" {
+			return nil, fail(422, "kind", "仅常备食品支持库存调整")
+		}
+		p := in.Pantry
+		if p == nil || (p.Quantity == nil && p.QuantityDelta == nil && p.Location == nil && p.PurchaseDate == nil && p.ExpiryDate == nil) {
+			return nil, fail(422, "pantry", "缺少需要调整的常备食品字段")
+		}
+		if p.Quantity != nil && p.QuantityDelta != nil {
+			return nil, fail(422, "number", "请勿同时指定目标数量与增减量")
+		}
+		if p.QuantityDelta != nil {
+			next := r.Quantity + *p.QuantityDelta
+			if next < 0 || next > 9999 {
+				return nil, fail(422, "number", "请检查数量范围（0–9999）")
+			}
+			r.Quantity = next
+		}
+		if p.Quantity != nil {
+			if *p.Quantity < 0 || *p.Quantity > 9999 {
+				return nil, fail(422, "number", "请检查数量范围（0–9999）")
+			}
+			r.Quantity = *p.Quantity
+		}
+		if p.Location != nil {
+			loc := strings.TrimSpace(*p.Location)
+			if utf8.RuneCountInString(loc) > 100 {
+				return nil, fail(422, "text", "位置或单位过长")
+			}
+			r.Location = loc
+		}
+		if p.PurchaseDate != nil {
+			if !validDate(*p.PurchaseDate) {
+				return nil, fail(422, "date", "日期格式应为 年-月-日")
+			}
+			r.PurchaseDate = *p.PurchaseDate
+		}
+		if p.ExpiryDate != nil {
+			if !validDate(*p.ExpiryDate) {
+				return nil, fail(422, "date", "日期格式应为 年-月-日")
+			}
+			r.ExpiryDate = *p.ExpiryDate
+		}
+		if r.PurchaseDate != "" && r.ExpiryDate != "" && r.ExpiryDate < r.PurchaseDate {
+			return nil, fail(422, "date", "到期日期不能早于购买日期")
+		}
 	case "log":
 		if r.Kind != "recipe" {
 			return nil, fail(422, "kind", "仅菜谱有下厨记录")

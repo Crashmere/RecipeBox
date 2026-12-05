@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import Icon from "./components/Icon.vue";
 import Modal from "./components/Modal.vue";
-import { message, base } from "./api";
+import { message, toastAction, clearToast, base } from "./api";
 import { moreSheetOpen } from "./shell";
 
 const route = useRoute();
@@ -58,6 +58,11 @@ watch(
   },
 );
 
+function runToastAction() {
+  const act = toastAction.value;
+  clearToast();
+  act?.onClick();
+}
 function toggleMore() {
   if (isMobile.value) {
     moreSheetOpen.value = !moreSheetOpen.value;
@@ -191,7 +196,16 @@ function toggleMore() {
 
   <Transition name="toast">
     <div v-if="message" class="toast" role="status">
-      <Icon name="check" :size="16" />{{ message }}
+      <Icon name="check" :size="16" />
+      <span class="toast-text">{{ message }}</span>
+      <button
+        v-if="toastAction"
+        type="button"
+        class="toast-action"
+        @click="runToastAction"
+      >
+        {{ toastAction.label }}
+      </button>
     </div>
   </Transition>
 </template>

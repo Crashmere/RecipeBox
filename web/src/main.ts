@@ -15,9 +15,9 @@ const router = createRouter({
     { path: "/new", component: Editor, meta: { hideHeader: true, hideMobileNav: true } },
     { path: "/recipes/:id", component: Detail, meta: { hideHeader: true } },
     { path: "/edit/:id", component: Editor, meta: { hideHeader: true, hideMobileNav: true } },
-    { path: "/pantry", component: Pantry },
+    { path: "/pantry", component: Pantry, meta: { workbench: true } },
     { path: "/pantry/new", component: Editor, meta: { hideHeader: true, hideMobileNav: true } },
-    { path: "/trash", component: Trash },
+    { path: "/trash", component: Trash, meta: { workbench: true } },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],
   scrollBehavior(to, from, saved) {

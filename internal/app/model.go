@@ -71,10 +71,19 @@ type Record struct {
 	UpdatedAt    string       `json:"updatedAt"`
 	DeletedAt    *string      `json:"deletedAt"`
 }
+type PantryPatch struct {
+	Quantity      *int    `json:"quantity,omitempty"`
+	QuantityDelta *int    `json:"quantityDelta,omitempty"`
+	Location      *string `json:"location,omitempty"`
+	PurchaseDate  *string `json:"purchaseDate,omitempty"`
+	ExpiryDate    *string `json:"expiryDate,omitempty"`
+}
+
 type WriteInput struct {
 	Record
-	Action string  `json:"action"`
-	Log    CookLog `json:"log"`
+	Action string       `json:"action"`
+	Log    CookLog      `json:"log"`
+	Pantry *PantryPatch `json:"pantry,omitempty"`
 }
 
 func validDate(s string) bool {

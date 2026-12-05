@@ -13,6 +13,11 @@ const CATEGORY_MAP: Record<string, CategoryCardStyle> = {
   早餐: { bg: "#f9f1de", accent: "#ab7727", kicker: "元气早安" },
   烘焙甜品: { bg: "#f7ecec", accent: "#a8565d", kicker: "甜蜜时刻" },
   凉菜: { bg: "#ebf3ee", accent: "#4a735b", kicker: "爽口小菜" },
+  方便速食: { bg: "#f8ece6", accent: "#b84631", kicker: "速食" },
+  米面粮油: { bg: "#f6efe0", accent: "#a36c2e", kicker: "粮油" },
+  罐头干货: { bg: "#f3eee3", accent: "#8d6d4d", kicker: "干货" },
+  零食饮品: { bg: "#f9f1de", accent: "#ab7727", kicker: "零食" },
+  调味品: { bg: "#edf2e8", accent: "#567049", kicker: "调味" },
 };
 
 export function indexCardStyle(cat: string): CategoryCardStyle {

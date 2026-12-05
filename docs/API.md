@@ -8,7 +8,7 @@ The external prefix is `/recipebox/`, which Nginx removes. The following are int
 | GET /api/records | Return an unpaginated array of all non-deleted records; query parameter `trash=1` returns the recycle bin; sorted by `updatedAt`, then `id`, descending |
 | GET /api/records/{id} | Return one record, including `deletedAt`; records still retained in the recycle bin can also be read |
 | POST /api/records | Create a record; `kind=recipe/pantry` and `name` are required; `action` is omitted or `save`; returns 200 and a Record |
-| POST /api/records/{id} | Body includes the current `revision`; `action` is `save`/`favorite`/`consume`/`log`/`remove_log`/`delete`/`restore`; success returns 200 and the complete Record |
+| POST /api/records/{id} | Body includes the current `revision`; `action` is `save`/`favorite`/`consume`/`pantry_adjust`/`log`/`remove_log`/`delete`/`restore`; success returns 200 and the complete Record |
 | GET /api/operations/{key} | Return the result of the original record write or upload; unknown keys return 404, which does not describe the resource's current state |
 | POST /api/uploads | Original image file as the body (not multipart), maximum 25 MiB; returns 201 and Media |
 | GET /api/media/{id}/main | Standard JPEG, available only for a valid staged photo or one still referenced by a non-deleted record |
@@ -26,6 +26,7 @@ The JSON body of `POST /api/records/{id}` always includes the current `revision`
 | `save` (default) | Full profile; preserves the original `kind`, creation time, and cooking logs. Omitted editable fields use their zero values; this is not a partial update |
 | `favorite` | Boolean `favorite`; only recipes can be favorited |
 | `consume` | Decrement a pantry item's `quantity` by one; no stock or the wrong kind returns 409 |
+| `pantry_adjust` | `pantry={quantity?,quantityDelta?,location?,purchaseDate?,expiryDate?}`; pantry only; partially adjusts stock/location/dates without overwriting photos, notes, or other fields (`quantity` and `quantityDelta` are mutually exclusive) |
 | `log` | `log={id?,date,note,rating,photoIds?}`; recipes only; without `id`, add a log; with `id`, update the existing log. Up to 10 photos per log; omitting `photoIds` on update preserves existing photos, while `[]` removes them |
 | `remove_log` | `log.id` selects the cooking log to delete |
 | `delete` | Soft-delete into the recycle bin |

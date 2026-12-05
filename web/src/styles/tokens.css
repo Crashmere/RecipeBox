@@ -87,13 +87,7 @@
   --z-toast: 200;
   --z-skip: 1000;
 
-  /* Legacy aliases retained for un-migrated pages (Modules 2–4) */
-  --red: var(--rb-red);
-  --red-dark: var(--rb-red-hover);
-  --cream: var(--rb-surface-warm);
-  --line: var(--rb-border);
-  --muted: var(--rb-ink-3);
-  --green: var(--rb-sage);
+  /* Layout bottom-nav offset */
   --nav: 0px;
 }
 

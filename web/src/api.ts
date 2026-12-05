@@ -124,10 +124,25 @@ async function committed(key: string, done: () => boolean): Promise<Entry> {
     } catch {}
   }
 }
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
 export const message = ref("");
+export const toastAction = ref<ToastAction | null>(null);
 let timer: ReturnType<typeof setTimeout>;
-export function notify(text: string) {
-  message.value = text;
+export function clearToast() {
   clearTimeout(timer);
-  timer = setTimeout(() => (message.value = ""), 4500);
+  message.value = "";
+  toastAction.value = null;
+}
+export function notify(text: string, action?: ToastAction, duration?: number) {
+  message.value = text;
+  toastAction.value = action ?? null;
+  clearTimeout(timer);
+  const ms = duration ?? (action ? 5500 : 4500);
+  timer = setTimeout(() => {
+    message.value = "";
+    toastAction.value = null;
+  }, ms);
 }

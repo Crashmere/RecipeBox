@@ -186,17 +186,39 @@
   background: #2d3d29;
   color: #fffdf6;
   box-shadow: var(--rb-shadow-md);
-  padding: 12px 20px;
+  padding: 10px 14px 10px 18px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   border-radius: var(--rb-radius-pill);
   font-size: 13px;
   font-weight: 500;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - 28px);
   z-index: var(--z-toast);
   width: max-content;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+.toast-text {
+  min-width: 0;
+}
+
+.toast-action {
+  border: 0;
+  background: rgba(255, 253, 246, 0.18);
+  color: #fffdf6;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  min-height: 32px;
+  border-radius: var(--rb-radius-pill);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background var(--rb-dur-fast) var(--rb-ease);
+}
+
+.toast-action:hover {
+  background: rgba(255, 253, 246, 0.28);
 }
 
 .toast-enter-active,
@@ -226,6 +248,10 @@
     gap: 12px;
   }
 
+  .brand {
+    min-height: 44px;
+  }
+
   .brand img {
     width: 32px;
     height: 32px;
@@ -233,6 +259,15 @@
 
   .brand > span {
     font-size: 19px;
+  }
+
+  .toast {
+    padding: 8px 12px 8px 16px;
+  }
+
+  .toast-action {
+    min-height: 44px;
+    padding: 8px 14px;
   }
 
   .desktop-nav,

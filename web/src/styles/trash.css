@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Module 4: Trash Workbench (30-Day Retention Countdown & Recovery View)
+   ========================================================================== */
+
+.tr-sidebar-active {
+  background: var(--rb-red-soft);
+  color: var(--rb-red);
+  font-weight: 600;
+  justify-content: space-between;
+}
+
+.tr-sidebar-active:hover {
+  background: var(--rb-red-soft);
+  color: var(--rb-red);
+}
+
+.tr-content {
+  padding: 26px 32px 40px;
+  max-width: 960px;
+  width: 100%;
+}
+
+.tr-header {
+  margin-bottom: 18px;
+}
+
+.tr-header h1 {
+  font: 700 30px/1.25 var(--rb-serif);
+  color: var(--rb-ink);
+  margin: 6px 0 6px;
+}
+
+.tr-header p {
+  font-size: 13px;
+  color: var(--rb-ink-3);
+}
+
+.tr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.tr-tab {
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: var(--rb-radius-md);
+  border: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+  color: var(--rb-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background var(--rb-dur-fast) var(--rb-ease),
+    border-color var(--rb-dur-fast) var(--rb-ease),
+    color var(--rb-dur-fast) var(--rb-ease);
+}
+
+.tr-tab:hover {
+  background: var(--rb-surface-warm);
+}
+
+.tr-tab.active {
+  background: var(--rb-red-soft);
+  border-color: var(--rb-red-border);
+  color: var(--rb-red);
+}
+
+.tr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tr-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  border-radius: var(--rb-radius-lg);
+  border: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+  transition:
+    border-color var(--rb-dur-fast) var(--rb-ease),
+    box-shadow var(--rb-dur-fast) var(--rb-ease);
+}
+
+.tr-card:hover {
+  border-color: var(--rb-border-strong);
+  box-shadow: var(--rb-shadow-xs);
+}
+
+.tr-card.urgent {
+  border-color: var(--rb-danger-border);
+}
+
+.tr-card-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tr-kind-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--rb-radius-md);
+  background: var(--idx-bg, #f3eee3);
+  color: var(--idx-accent, #8d6d4d);
+  border: 1px solid rgba(44, 47, 38, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tr-card-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.tr-card-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tr-kind-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--rb-radius-xs);
+  background: var(--rb-surface-subtle);
+  color: var(--rb-ink-2);
+}
+
+.tr-countdown-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--rb-radius-xs);
+  background: var(--rb-surface-warm);
+  color: var(--rb-ink-2);
+}
+
+.tr-countdown-pill.urgent {
+  background: var(--rb-danger-soft);
+  color: var(--rb-danger);
+}
+
+.tr-card-info h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--rb-ink);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.tr-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--rb-ink-3);
+}
+
+.tr-ret-track {
+  margin-top: 8px;
+  width: 168px;
+  max-width: 100%;
+  height: 4px;
+  border-radius: var(--rb-radius-pill);
+  background: var(--rb-surface-subtle);
+  overflow: hidden;
+}
+
+.tr-ret-fill {
+  height: 100%;
+  border-radius: var(--rb-radius-pill);
+  background: var(--rb-sage);
+}
+
+.tr-ret-fill.urgent {
+  background: var(--rb-danger);
+}
+
+.tr-restore-btn {
+  flex-shrink: 0;
+  background: var(--rb-surface-warm);
+}
+
+.tr-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.tr-skel-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--rb-radius-lg);
+  border: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+}
+
+.tr-skel-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--rb-radius-md);
+  flex-shrink: 0;
+}
+
+.tr-skel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 1199px) {
+  .tr-content {
+    padding: 20px 20px 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tr-content {
+    padding: 16px 16px 28px;
+  }
+
+  .tr-header h1 {
+    font-size: 24px;
+  }
+
+  .tr-tab {
+    min-height: 44px;
+  }
+
+  .tr-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .tr-restore-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
