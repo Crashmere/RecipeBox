@@ -794,8 +794,8 @@ function goPicked() {
                     {{ ing.name }}
                   </span>
                 </div>
-                <p v-else class="wb-index-note">
-                  {{ e.notes || "好味道，值得慢慢记下" }}
+                <p v-else-if="e.notes" class="wb-index-note">
+                  {{ e.notes }}
                 </p>
                 <span class="wb-index-watermark" aria-hidden="true">
                   <Icon
@@ -828,14 +828,26 @@ function goPicked() {
 
             <RouterLink :to="'/recipes/' + e.id" class="wb-card-body">
               <h3 class="wb-card-title">{{ e.name }}</h3>
-              <p class="wb-card-sub">
+              <div v-if="e.tags.length" class="wb-card-tags">
+                <span
+                  v-for="tag in e.tags.slice(0, 4)"
+                  :key="tag"
+                  class="wb-card-tag"
+                >
+                  # {{ tag }}
+                </span>
+                <span v-if="e.tags.length > 4" class="wb-card-tag is-more rb-num">
+                  +{{ e.tags.length - 4 }}
+                </span>
+              </div>
+              <p v-else-if="e.ingredients.length || e.notes" class="wb-card-sub">
                 {{
                   e.ingredients.length
                     ? e.ingredients
                         .slice(0, 4)
                         .map((x) => x.name)
                         .join(" · ")
-                    : e.notes || "好味道，值得慢慢记下"
+                    : e.notes
                 }}
               </p>
               <div class="wb-card-foot rb-num">
@@ -893,14 +905,26 @@ function goPicked() {
                   <h3>{{ e.name }}</h3>
                   <span class="wb-list-cat">{{ e.category || "家常菜" }}</span>
                 </div>
-                <p class="wb-list-sub">
+                <div v-if="e.tags.length" class="wb-list-tags">
+                  <span
+                    v-for="tag in e.tags.slice(0, 5)"
+                    :key="tag"
+                    class="wb-card-tag"
+                  >
+                    # {{ tag }}
+                  </span>
+                  <span v-if="e.tags.length > 5" class="wb-card-tag is-more rb-num">
+                    +{{ e.tags.length - 5 }}
+                  </span>
+                </div>
+                <p v-else-if="e.ingredients.length || e.notes" class="wb-list-sub">
                   {{
                     e.ingredients.length
                       ? e.ingredients
                           .slice(0, 5)
                           .map((x) => x.name)
                           .join(" · ")
-                      : e.notes || "好味道，值得慢慢记下"
+                      : e.notes
                   }}
                 </p>
               </div>

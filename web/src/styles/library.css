@@ -623,6 +623,7 @@
 .wb-card-body {
   display: flex;
   flex-direction: column;
+  gap: 6px;
   flex: 1;
   padding: 15px 16px 14px;
   min-width: 0;
@@ -640,10 +641,38 @@
   overflow: hidden;
 }
 
+.wb-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.wb-card-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--rb-radius-pill);
+  background: var(--rb-surface-warm);
+  border: 1px solid var(--rb-border);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--rb-ink-2);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wb-card-tag.is-more {
+  color: var(--rb-ink-3);
+  background: var(--rb-surface-subtle);
+}
+
 .wb-card-sub {
   font-size: 12px;
   color: var(--rb-ink-3);
-  margin: 5px 0 14px;
+  margin: 0 0 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -762,6 +791,13 @@
   background: var(--rb-surface-subtle);
   color: var(--rb-ink-2);
   flex-shrink: 0;
+}
+
+.wb-list-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
 }
 
 .wb-list-sub {
