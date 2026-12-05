@@ -348,6 +348,41 @@
   font-weight: 600;
 }
 
+.ed-pill.is-managing {
+  border-style: dashed;
+  border-color: var(--rb-red-border);
+  color: var(--rb-red);
+  background: var(--rb-red-soft);
+}
+
+.ed-pill.is-managing:hover {
+  background: var(--rb-red);
+  border-color: var(--rb-red);
+  color: #fff;
+}
+
+.opt-block.is-compact .ed-subblock-head {
+  margin-bottom: 6px;
+}
+
+.opt-block.is-compact .ed-pill {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+.opt-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.opt-add-row input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---------- Polymorphic Photos Studio ---------- */
 .ed-photos {
   border-radius: var(--rb-radius-lg);
@@ -1250,14 +1285,10 @@
 
 /* ---------- Floating Glass Pill Save Dock ---------- */
 .ed-save-dock-wrap {
-  position: sticky;
-  bottom: calc(14px + env(safe-area-inset-bottom));
-  z-index: var(--z-sticky);
   display: flex;
   justify-content: center;
-  padding: 0 16px;
-  margin-top: 10px;
-  pointer-events: none;
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+  margin-top: 16px;
 }
 
 .ed-save-dock {
@@ -1632,8 +1663,7 @@
   }
 
   .ed-save-dock-wrap {
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    padding: 0 12px;
+    padding: 8px 12px calc(20px + env(safe-area-inset-bottom));
   }
 
   .ed-save-dock {

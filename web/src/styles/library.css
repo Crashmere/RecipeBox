@@ -1145,9 +1145,12 @@
     align-items: center;
     gap: 8px;
     overflow-x: auto;
+    padding-right: 18px;
     padding-bottom: 6px;
     margin-bottom: 6px;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
   }
 
   .wb-mobile-filters::-webkit-scrollbar {

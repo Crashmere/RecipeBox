@@ -14,30 +14,27 @@ import {
 import ConflictDiffModal from "../components/ConflictDiffModal.vue";
 import Icon from "../components/Icon.vue";
 import Modal from "../components/Modal.vue";
+import OptionPills from "../components/OptionPills.vue";
 import Photos from "../components/Photos.vue";
 import { parseStepDuration } from "../cookingUtils";
 import {
-  PANTRY_LOCATION_PRESETS,
-  PANTRY_UNITS,
   RECIPE_MINUTE_PRESETS,
   RECIPE_SERVING_PRESETS,
-  RECIPE_TAG_PRESETS,
   SHELF_LIFE_PRESETS,
   addDaysISO,
   canonicalEntry,
-  extractFrequentLocations,
-  extractFrequentTags,
   pantryFreshnessInfo,
   parseBulkIngredients,
   parseBulkSteps,
 } from "../editorUtils";
 import {
-  type Entry,
-  blank,
-  pantryCategories,
-  recipeCategories,
-  today,
-} from "../types";
+  addOptionItem,
+  loadOptions,
+  optionsState,
+  removeOptionItem,
+  syncOptionsFromRecord,
+} from "../options";
+import { type Entry, blank, today } from "../types";
 
 interface IngRow {
   uid: string;
@@ -91,10 +88,7 @@ const leaveTo = ref("");
 const allowLeave = ref(false);
 
 const tagInput = ref("");
-const customCategory = ref(false);
-const customUnit = ref(false);
-const suggestedTags = ref<string[]>(RECIPE_TAG_PRESETS);
-const suggestedLocations = ref<string[]>(PANTRY_LOCATION_PRESETS);
+const managingTags = ref(false);
 
 const bulkIngOpen = ref(false);
 const bulkIngText = ref("");
@@ -104,12 +98,8 @@ const bulkStepText = ref("");
 const ingNameInputs = ref<HTMLInputElement[]>([]);
 const stepTextareas = ref<HTMLTextAreaElement[]>([]);
 
-let suggestAbort: AbortController | null = null;
-
 const isPantry = computed(() => entry.value.kind === "pantry");
-const categories = computed(() =>
-  isPantry.value ? pantryCategories : recipeCategories,
-);
+const suggestedTags = computed(() => optionsState.value.recipeTags);
 
 const backTo = computed(() =>
   isPantry.value ? "/pantry" : id ? "/recipes/" + id : "/",
@@ -147,9 +137,6 @@ function hydrateFromEntry(src: Entry) {
   if (src.kind === "pantry") {
     ingRows.value = [];
     stepRows.value = [];
-    customCategory.value =
-      Boolean(src.category) && !pantryCategories.includes(src.category);
-    customUnit.value = Boolean(src.unit) && !PANTRY_UNITS.includes(src.unit);
   } else {
     const ings = (src.ingredients || []).map((i) => ({
       uid: nextUid("ing"),
@@ -165,9 +152,6 @@ function hydrateFromEntry(src: Entry) {
     }));
     if (!steps.length) steps.push({ uid: nextUid("stp"), text: "" });
     stepRows.value = steps;
-
-    customCategory.value =
-      Boolean(src.category) && !recipeCategories.includes(src.category);
   }
 }
 
@@ -220,20 +204,6 @@ watch(
   { immediate: true },
 );
 
-async function loadSuggestions() {
-  suggestAbort?.abort();
-  suggestAbort = new AbortController();
-  try {
-    const records = await api<Entry[]>("records", {
-      signal: suggestAbort.signal,
-    });
-    suggestedTags.value = extractFrequentTags(records, 10);
-    suggestedLocations.value = extractFrequentLocations(records, 8);
-  } catch {
-    // Non-critical enrichment; fall back silently to curated presets
-  }
-}
-
 onMounted(async () => {
   try {
     if (pending.value) {
@@ -252,9 +222,20 @@ onMounted(async () => {
       }
     }
 
-    let loaded = blank(initialKind);
-    if (id) {
-      loaded = await api<Entry>("records/" + id);
+    const [opts, fetched] = await Promise.all([
+      loadOptions().catch(() => null),
+      id ? api<Entry>("records/" + id) : Promise.resolve(null),
+    ]);
+
+    let loaded = fetched ?? blank(initialKind);
+    if (!id && opts) {
+      loaded.category =
+        initialKind === "pantry"
+          ? opts.pantryCategories[0] || ""
+          : opts.recipeCategories[0] || "";
+      if (initialKind === "pantry") {
+        loaded.unit = opts.pantryUnits[0] || "份";
+      }
     }
     if (loaded.deletedAt) {
       error.value = "这条记录在回收站中，请先恢复。";
@@ -286,7 +267,6 @@ onMounted(async () => {
     }
 
     ready.value = true;
-    loadSuggestions();
   } catch (e) {
     error.value = (e as Error).message;
   } finally {
@@ -318,7 +298,6 @@ function beforeUnload(e: BeforeUnloadEvent) {
 window.addEventListener("beforeunload", beforeUnload);
 onBeforeUnmount(() => {
   window.removeEventListener("beforeunload", beforeUnload);
-  suggestAbort?.abort();
 });
 
 onBeforeRouteLeave((to) => {
@@ -502,6 +481,7 @@ async function save() {
       data[field] = Number(data[field] || 0);
     }
     const result = await write(id, data);
+    syncOptionsFromRecord(result);
     saved.value = true;
     forget(storageKey);
     notify(isPantry.value ? "常备食品已保存" : "菜谱已保存");
@@ -641,35 +621,13 @@ async function save() {
               />
 
               <div class="ed-subblock">
-                <div class="ed-subblock-head">
-                  <span class="ed-label">食品分类</span>
-                  <button
-                    type="button"
-                    class="text-btn ed-inline-toggle"
-                    @click="customCategory = !customCategory"
-                  >
-                    {{ customCategory ? "返回预设分类" : "自定义分类" }}
-                  </button>
-                </div>
-                <input
-                  v-if="customCategory"
+                <OptionPills
                   v-model="entry.category"
-                  maxlength="40"
+                  option-key="pantryCategories"
+                  label="食品分类"
+                  tone="sage"
                   placeholder="输入自定义食品分类"
                 />
-                <div v-else class="ed-pill-group">
-                  <button
-                    v-for="c in categories"
-                    :key="c"
-                    type="button"
-                    class="ed-pill"
-                    :class="{ 'is-active-sage': entry.category === c }"
-                    :aria-pressed="entry.category === c"
-                    @click="entry.category = c"
-                  >
-                    {{ c }}
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -721,35 +679,14 @@ async function save() {
             </div>
 
             <div class="ed-subblock">
-              <div class="ed-subblock-head">
-                <span class="ed-label">计量单位</span>
-                <button
-                  type="button"
-                  class="text-btn ed-inline-toggle"
-                  @click="customUnit = !customUnit"
-                >
-                  {{ customUnit ? "选常用单位" : "自定义单位" }}
-                </button>
-              </div>
-              <input
-                v-if="customUnit"
+              <OptionPills
                 v-model="entry.unit"
-                maxlength="100"
+                option-key="pantryUnits"
+                label="计量单位"
+                tone="sage"
+                :max-length="100"
                 placeholder="例如：袋 / 盒 / 克"
               />
-              <div v-else class="ed-pill-group">
-                <button
-                  v-for="u in PANTRY_UNITS"
-                  :key="u"
-                  type="button"
-                  class="ed-pill"
-                  :class="{ 'is-active-sage': entry.unit === u }"
-                  :aria-pressed="entry.unit === u"
-                  @click="entry.unit = u"
-                >
-                  {{ u }}
-                </button>
-              </div>
             </div>
           </section>
 
@@ -763,25 +700,15 @@ async function save() {
             </div>
 
             <div class="ed-subblock">
-              <label class="ed-label" for="pantry-location-input">放在哪里</label>
-              <input
-                id="pantry-location-input"
+              <OptionPills
                 v-model="entry.location"
-                maxlength="100"
-                placeholder="例如：厨房上层橱柜"
+                option-key="pantryLocations"
+                label="放在哪里"
+                tone="sage"
+                allow-empty
+                :max-length="100"
+                placeholder="例如：冰箱上 / 厨房橱柜"
               />
-              <div class="ed-pill-group ed-mt-sm">
-                <button
-                  v-for="loc in suggestedLocations"
-                  :key="loc"
-                  type="button"
-                  class="ed-pill"
-                  :class="{ 'is-active-sage': entry.location === loc }"
-                  @click="entry.location = entry.location === loc ? '' : loc"
-                >
-                  {{ loc }}
-                </button>
-              </div>
             </div>
 
             <div class="ed-subblock ed-mt-md">
@@ -893,35 +820,13 @@ async function save() {
 
           <!-- Category Quick-Pick Pills -->
           <div class="ed-subblock">
-            <div class="ed-subblock-head">
-              <span class="ed-label">菜谱分类</span>
-              <button
-                type="button"
-                class="text-btn ed-inline-toggle"
-                @click="customCategory = !customCategory"
-              >
-                {{ customCategory ? "返回预设分类" : "自定义分类" }}
-              </button>
-            </div>
-            <input
-              v-if="customCategory"
+            <OptionPills
               v-model="entry.category"
-              maxlength="40"
+              option-key="recipeCategories"
+              label="菜谱分类"
+              tone="red"
               placeholder="输入自定义菜谱分类"
             />
-            <div v-else class="ed-pill-group">
-              <button
-                v-for="c in categories"
-                :key="c"
-                type="button"
-                class="ed-pill"
-                :class="{ 'is-active': entry.category === c }"
-                :aria-pressed="entry.category === c"
-                @click="entry.category = c"
-              >
-                {{ c }}
-              </button>
-            </div>
           </div>
 
           <!-- Time & Servings Quick Presets -->
@@ -1005,7 +910,16 @@ async function save() {
 
           <!-- Tags with Family Quick Suggestions -->
           <div class="ed-subblock">
-            <span class="ed-label">风味与场景标签</span>
+            <div class="ed-subblock-head">
+              <span class="ed-label">风味与场景标签</span>
+              <button
+                type="button"
+                class="text-btn ed-inline-toggle"
+                @click="managingTags = !managingTags"
+              >
+                {{ managingTags ? "完成管理" : "管理选项" }}
+              </button>
+            </div>
             <div class="ed-pill-group ed-mt-xs">
               <button
                 v-for="tag in entry.tags"
@@ -1019,14 +933,21 @@ async function save() {
               </button>
               <button
                 v-for="tag in suggestedTags.filter(
-                  (t) => !entry.tags.includes(t),
+                  (t) => managingTags || !entry.tags.includes(t),
                 )"
                 :key="tag"
                 type="button"
-                class="ed-pill is-dashed"
-                @click="toggleQuickTag(tag)"
+                class="ed-pill"
+                :class="managingTags ? 'is-managing' : 'is-dashed'"
+                :aria-label="managingTags ? '删除预设标签 ' + tag : '添加标签 ' + tag"
+                @click="
+                  managingTags
+                    ? removeOptionItem('recipeTags', tag)
+                    : toggleQuickTag(tag)
+                "
               >
-                + {{ tag }}
+                <span>{{ managingTags ? tag : "+ " + tag }}</span>
+                <Icon v-if="managingTags" name="close" :size="13" />
               </button>
             </div>
             <div class="ed-tag-input-row">
@@ -1034,12 +955,18 @@ async function save() {
                 v-model="tagInput"
                 maxlength="200"
                 placeholder="输入新标签后回车添加，如：下饭、快手"
-                @keydown.enter.prevent="addTag()"
+                @keydown.enter.prevent="
+                  addTag();
+                  entry.tags.forEach((t) => addOptionItem('recipeTags', t));
+                "
               />
               <button
                 type="button"
                 class="btn secondary"
-                @click="addTag()"
+                @click="
+                  addTag();
+                  entry.tags.forEach((t) => addOptionItem('recipeTags', t));
+                "
               >
                 添加
               </button>

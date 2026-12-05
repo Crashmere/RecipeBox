@@ -26,7 +26,6 @@ const router = useRouter();
 const entries = ref<Entry[]>([]);
 const loading = ref(true);
 const error = ref("");
-const limit = ref(24);
 
 // Filter & view state hydrated from URL query
 const q = ref(typeof route.query.q === "string" ? route.query.q : "");
@@ -91,7 +90,6 @@ async function load() {
 watch(
   [q, category, favorite, quickOnly, sort],
   () => {
-    limit.value = 24;
     const nextQuery: Record<string, string> = {};
     if (q.value.trim()) nextQuery.q = q.value.trim();
     if (category.value !== "全部") nextQuery.cat = category.value;
@@ -626,6 +624,15 @@ function goPicked() {
         >
           <button
             type="button"
+            class="wb-mchip"
+            :class="{ active: !favorite && !quickOnly && category === '全部' }"
+            :aria-pressed="!favorite && !quickOnly && category === '全部'"
+            @click="clearFilters"
+          >
+            全部 <span class="rb-num">{{ entries.length }}</span>
+          </button>
+          <button
+            type="button"
             class="wb-mchip sage"
             :class="{ active: quickOnly }"
             :aria-pressed="quickOnly"
@@ -651,7 +658,7 @@ function goPicked() {
             :aria-pressed="category === item.name"
             @click="selectCategory(item.name)"
           >
-            {{ item.name }}
+            {{ item.name }} <span class="rb-num">{{ item.count }}</span>
           </button>
         </div>
 
@@ -753,7 +760,7 @@ function goPicked() {
         <!-- Card Grid View -->
         <div v-else-if="viewMode === 'grid'" class="wb-grid">
           <article
-            v-for="e in filtered.slice(0, limit)"
+            v-for="e in filtered"
             :key="e.id"
             class="wb-card"
           >
@@ -850,7 +857,7 @@ function goPicked() {
         <!-- Compact List View -->
         <div v-else class="wb-list">
           <article
-            v-for="e in filtered.slice(0, limit)"
+            v-for="e in filtered"
             :key="e.id"
             class="wb-list-row"
           >
@@ -927,15 +934,6 @@ function goPicked() {
             </button>
           </article>
         </div>
-
-        <button
-          v-if="filtered.length > limit"
-          type="button"
-          class="btn secondary load-more"
-          @click="limit += 24"
-        >
-          再看 24 道菜（余 {{ filtered.length - limit }} 道）
-        </button>
 
         <footer class="page-footer">
           每一顿家常饭，都是值得珍藏的小日子。

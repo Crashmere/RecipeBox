@@ -78,6 +78,16 @@
       "description": "单个记录，包含 deletedAt，也可读取尚未清理的回收站记录"
     },
     {
+      "method": "GET",
+      "path": "/api/options",
+      "description": "获取家庭共享的菜谱分类、常备分类、存放位置、计量单位、标签与下厨心得短语字典"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/options",
+      "description": "局部更新常用选项字典（用于新增或删除常用选项）"
+    },
+    {
       "method": "POST",
       "path": "/api/records",
       "description": "创建，kind=recipe/pantry、name 必填，action 省略或为 save；返回 200 和 Record"
@@ -85,7 +95,7 @@
     {
       "method": "POST",
       "path": "/api/records/{id}",
-      "description": "body 包含当前 revision；action 为 save/favorite/consume/log/remove_log/delete/restore，成功返回 200 和完整 Record"
+      "description": "body 包含当前 revision；action 为 save/favorite/consume/pantry_adjust/log/remove_log/delete/restore，成功返回 200 和完整 Record"
     },
     {
       "method": "GET",

@@ -5,10 +5,10 @@ import { api, base, media, notify, write } from "../api";
 import { indexCardStyle } from "../categoryStyle";
 import {
   addDaysISO,
-  extractFrequentLocations,
   pantryFreshnessInfo,
   SHELF_LIFE_PRESETS,
 } from "../editorUtils";
+import { loadOptions, syncOptionsFromRecord } from "../options";
 import { lockBodyScroll, unlockBodyScroll } from "../scrollLock";
 import { moreSheetOpen } from "../shell";
 import {
@@ -19,6 +19,7 @@ import {
 } from "../types";
 import Icon from "../components/Icon.vue";
 import Modal from "../components/Modal.vue";
+import OptionPills from "../components/OptionPills.vue";
 import PantryRestockModal from "../components/PantryRestockModal.vue";
 import PhotoLightbox, { type LightboxItem } from "../components/PhotoLightbox.vue";
 
@@ -119,6 +120,7 @@ async function load() {
       api<Entry[]>("records?trash=1", { signal: fetchAbort.signal }).catch(
         () => [] as Entry[],
       ),
+      loadOptions().catch(() => null),
     ]);
     entries.value = activeAll.filter((x) => x.kind === "pantry");
     trashCount.value = trashAll.length;
@@ -293,10 +295,6 @@ const categoryCounts = computed(() => {
   ];
   return ordered.map((name) => ({ name, count: map.get(name) || 0 }));
 });
-
-const quickLocations = computed(() =>
-  extractFrequentLocations(entries.value, 8),
-);
 
 const filtered = computed(() => {
   const query = q.value.trim().toLowerCase();
@@ -558,6 +556,7 @@ async function undoPatch(
   target: Entry,
   pantry: {
     quantity?: number;
+    category?: string;
     location?: string;
     expiryDate?: string;
     purchaseDate?: string;
@@ -574,11 +573,38 @@ async function undoPatch(
       pantry,
     });
     replaceEntry(saved);
+    syncOptionsFromRecord(saved);
     notify(toastText);
   } catch (err) {
     notify((err as Error).message);
   } finally {
     setPending(current.id, false);
+  }
+}
+
+async function changeCategory(e: Entry, nextCat: string) {
+  if (pendingIds.value.has(e.id) || e.category === nextCat) return;
+  const prevCat = e.category;
+  setPending(e.id, true);
+  replaceEntry({ ...e, category: nextCat });
+  try {
+    const saved = await write(e.id, {
+      revision: e.revision,
+      action: "pantry_adjust",
+      pantry: { category: nextCat },
+    });
+    replaceEntry(saved);
+    syncOptionsFromRecord(saved);
+    notify(`已归类为「${nextCat || "未分类"}」`, {
+      label: "撤销",
+      onClick: () =>
+        undoPatch(saved, { category: prevCat }, `已恢复分类「${prevCat || "未分类"}」`),
+    });
+  } catch (err) {
+    replaceEntry(e);
+    notify((err as Error).message);
+  } finally {
+    setPending(e.id, false);
   }
 }
 
@@ -594,9 +620,11 @@ async function moveLocation(e: Entry, nextLoc: string) {
       pantry: { location: nextLoc },
     });
     replaceEntry(saved);
-    notify(`已移至「${nextLoc}」`, {
+    syncOptionsFromRecord(saved);
+    notify(nextLoc ? `已移至「${nextLoc}」` : "已清空存放位置", {
       label: "撤销",
-      onClick: () => undoPatch(saved, { location: prevLoc }, `已恢复位置「${prevLoc}」`),
+      onClick: () =>
+        undoPatch(saved, { location: prevLoc }, `已恢复位置「${prevLoc || "未设置"}」`),
     });
   } catch (err) {
     replaceEntry(e);
@@ -983,7 +1011,7 @@ async function undoDelete(deleted: Entry) {
             </button>
             <button
               v-for="loc in locationCounts"
-              :key="loc.name"
+              :key="'loc:' + loc.name"
               type="button"
               class="wb-mchip"
               :class="{ active: locationFilter === loc.name }"
@@ -991,6 +1019,17 @@ async function undoDelete(deleted: Entry) {
               @click="selectLocation(loc.name)"
             >
               <Icon name="pin" :size="13" />{{ loc.name }}
+            </button>
+            <button
+              v-for="cat in categoryCounts"
+              :key="'cat:' + cat.name"
+              type="button"
+              class="wb-mchip sage"
+              :class="{ active: categoryFilter === cat.name }"
+              :aria-pressed="categoryFilter === cat.name"
+              @click="selectCategory(cat.name)"
+            >
+              {{ cat.name }} <span class="rb-num">{{ cat.count }}</span>
             </button>
           </div>
 
@@ -1192,7 +1231,7 @@ async function undoDelete(deleted: Entry) {
                     {{ indexCardStyle(e.category).kicker }}
                   </span>
                   <span class="pr-idx-loc">
-                    {{ e.location ? e.location.slice(0, 4) : "未设位置" }}
+                    {{ e.location || "未设位置" }}
                   </span>
                 </div>
 
@@ -1412,22 +1451,34 @@ async function undoDelete(deleted: Entry) {
             </div>
           </div>
 
+          <!-- One-tap Category -->
+          <div class="pr-insp-section">
+            <OptionPills
+              option-key="pantryCategories"
+              label="一键更改食品分类"
+              tone="sage"
+              compact
+              :model-value="selectedEntry.category"
+              :disabled="pendingIds.has(selectedEntry.id)"
+              placeholder="输入新分类"
+              @update:model-value="changeCategory(selectedEntry, $event)"
+            />
+          </div>
+
           <!-- One-tap Relocate -->
           <div class="pr-insp-section">
-            <div class="pr-insp-label">一键更改存放位置</div>
-            <div class="pr-insp-chips">
-              <button
-                v-for="loc in quickLocations"
-                :key="loc"
-                type="button"
-                class="pr-insp-chip"
-                :class="{ active: selectedEntry.location === loc }"
-                :disabled="pendingIds.has(selectedEntry.id)"
-                @click="moveLocation(selectedEntry, loc)"
-              >
-                {{ loc }}
-              </button>
-            </div>
+            <OptionPills
+              option-key="pantryLocations"
+              label="一键更改存放位置"
+              tone="sage"
+              compact
+              allow-empty
+              :max-length="100"
+              :model-value="selectedEntry.location"
+              :disabled="pendingIds.has(selectedEntry.id)"
+              placeholder="输入新位置"
+              @update:model-value="moveLocation(selectedEntry, $event)"
+            />
           </div>
 
           <!-- One-tap Expiry Reset from Today -->

@@ -74,9 +74,51 @@ type Record struct {
 type PantryPatch struct {
 	Quantity      *int    `json:"quantity,omitempty"`
 	QuantityDelta *int    `json:"quantityDelta,omitempty"`
+	Category      *string `json:"category,omitempty"`
+	Unit          *string `json:"unit,omitempty"`
 	Location      *string `json:"location,omitempty"`
 	PurchaseDate  *string `json:"purchaseDate,omitempty"`
 	ExpiryDate    *string `json:"expiryDate,omitempty"`
+}
+
+type OptionSet struct {
+	RecipeCategories []string `json:"recipeCategories"`
+	PantryCategories []string `json:"pantryCategories"`
+	PantryLocations  []string `json:"pantryLocations"`
+	PantryUnits      []string `json:"pantryUnits"`
+	RecipeTags       []string `json:"recipeTags"`
+	CookLogPrompts   []string `json:"cookLogPrompts"`
+}
+
+type OptionPatch struct {
+	RecipeCategories *[]string `json:"recipeCategories,omitempty"`
+	PantryCategories *[]string `json:"pantryCategories,omitempty"`
+	PantryLocations  *[]string `json:"pantryLocations,omitempty"`
+	PantryUnits      *[]string `json:"pantryUnits,omitempty"`
+	RecipeTags       *[]string `json:"recipeTags,omitempty"`
+	CookLogPrompts   *[]string `json:"cookLogPrompts,omitempty"`
+}
+
+func cleanOptionList(items []string, maxLen int) ([]string, error) {
+	if len(items) > 100 {
+		return nil, fail(422, "options", "单类选项最多保留 100 项")
+	}
+	out := []string{}
+	seen := map[string]bool{}
+	for _, s := range items {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			continue
+		}
+		if utf8.RuneCountInString(s) > maxLen {
+			return nil, fail(422, "options", "单个选项长度超出限制")
+		}
+		if !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	return out, nil
 }
 
 type WriteInput struct {
@@ -95,6 +137,9 @@ func validDate(s string) bool {
 }
 func (r *Record) Validate() error {
 	r.Name = strings.TrimSpace(r.Name)
+	r.Category = strings.TrimSpace(r.Category)
+	r.Location = strings.TrimSpace(r.Location)
+	r.Unit = strings.TrimSpace(r.Unit)
 	if r.Name == "" || utf8.RuneCountInString(r.Name) > 120 {
 		return fail(422, "name", "名称需要填写，最多 120 字")
 	}

@@ -238,7 +238,10 @@ async function restore(e: Entry) {
           <div>
             <div class="wb-brand-name">RecipeBox</div>
             <div class="wb-brand-meta rb-num">
-              {{ recipeCount }} 道菜 · {{ pantryCount }} 种常备
+              <template v-if="!loading">
+                {{ recipeCount }} 道菜 · {{ pantryCount }} 种常备
+              </template>
+              <template v-else>正在载入…</template>
             </div>
           </div>
         </RouterLink>
@@ -252,7 +255,7 @@ async function restore(e: Entry) {
           </RouterLink>
         </nav>
 
-        <div>
+        <div v-if="entries.length">
           <div class="wb-section-label">回收站筛选</div>
           <div class="wb-nav-list">
             <button
@@ -318,9 +321,6 @@ async function restore(e: Entry) {
             <span>RecipeBox</span>
           </RouterLink>
           <div class="wb-mobile-top-actions">
-            <RouterLink to="/pantry" class="pr-mobile-trash-pill">
-              <Icon name="box" :size="15" />常备食品
-            </RouterLink>
             <button
               type="button"
               class="icon-btn"
@@ -333,7 +333,7 @@ async function restore(e: Entry) {
           </div>
         </div>
 
-        <div class="wb-mobile-search-row">
+        <div v-if="entries.length" class="wb-mobile-search-row">
           <label class="wb-search">
             <Icon name="search" :size="16" />
             <input
@@ -363,6 +363,7 @@ async function restore(e: Entry) {
           <input
             ref="desktopSearchInput"
             v-model="q"
+            :disabled="!entries.length"
             placeholder="搜回收站里的菜谱或常备食品…"
             aria-label="搜索回收站"
             @beforeinput="onSearchBeforeInput"
@@ -388,7 +389,7 @@ async function restore(e: Entry) {
       <div class="tr-content">
         <div class="tr-header">
           <div>
-            <div class="eyebrow">30-DAY RECOVERY</div>
+            <div class="eyebrow">30 天保留期</div>
             <h1>回收站</h1>
             <p>
               不小心删掉的菜谱和常备食品会在此保留 30 天，随时可以一键恢复原样（含照片与下厨记录）。

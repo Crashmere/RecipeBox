@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
+import { loadOptions } from "../options";
 import type { CookLog } from "../types";
 import Icon from "./Icon.vue";
 import Modal from "./Modal.vue";
+import OptionPills from "./OptionPills.vue";
 import Photos from "./Photos.vue";
-
-const FLAVOR_PROMPTS = [
-  "味道刚刚好",
-  "下次少放点盐",
-  "火候完美",
-  "家人光盘",
-  "汤汁浓郁",
-];
 
 const props = defineProps<{
   recipeName: string;
@@ -30,6 +24,10 @@ const draft = ref<CookLog & { photoIds: string[] }>({
   photoIds: [...(props.initialLog.photoIds || [])],
 });
 const photosBusy = ref(false);
+
+onMounted(() => {
+  loadOptions().catch(() => null);
+});
 
 watch(
   () => props.initialLog,
@@ -98,18 +96,15 @@ function submit() {
         </div>
 
         <div class="field">
-          <span>下厨心得</span>
-          <div class="dt-prompt-chips" aria-label="快捷心得短语">
-            <button
-              v-for="phrase in FLAVOR_PROMPTS"
-              :key="phrase"
-              type="button"
-              class="dt-prompt-chip"
-              @click="appendPrompt(phrase)"
-            >
-              + {{ phrase }}
-            </button>
-          </div>
+          <OptionPills
+            option-key="cookLogPrompts"
+            label="下厨心得"
+            compact
+            :max-length="100"
+            :disabled="busy"
+            placeholder="输入常用心得短语"
+            @select="appendPrompt"
+          />
           <textarea
             v-model="draft.note"
             rows="4"

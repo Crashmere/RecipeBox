@@ -85,6 +85,17 @@ export const expiryText = (e: Entry) => {
           ? d + " 天后到期"
           : e.expiryDate + " 到期";
 };
+export interface OptionSet {
+  recipeCategories: string[];
+  pantryCategories: string[];
+  pantryLocations: string[];
+  pantryUnits: string[];
+  recipeTags: string[];
+  cookLogPrompts: string[];
+}
+
+export type OptionKey = keyof OptionSet;
+
 export const recipeCategories = [
   "家常菜",
   "荤菜",

@@ -66,6 +66,34 @@ func (s *Store) Handler(assets fs.FS) http.Handler {
 		}
 		return e
 	})
+	handle("GET /api/options", func(w http.ResponseWriter, r *http.Request) error {
+		v, e := s.GetOptions(r.Context())
+		if e == nil {
+			jsonResponse(w, 200, v)
+		}
+		return e
+	})
+	handle("PUT /api/options", func(w http.ResponseWriter, r *http.Request) error {
+		b, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<10))
+		if e != nil {
+			return fail(413, "size", "选项内容过大")
+		}
+		var patch OptionPatch
+		d := json.NewDecoder(bytes.NewReader(b))
+		d.DisallowUnknownFields()
+		if e = d.Decode(&patch); e != nil {
+			return fail(400, "json", "表单格式不正确")
+		}
+		var extra any
+		if d.Decode(&extra) != io.EOF {
+			return fail(400, "json", "表单格式不正确")
+		}
+		v, e := s.UpdateOptions(r.Context(), patch)
+		if e == nil {
+			jsonResponse(w, 200, v)
+		}
+		return e
+	})
 	handle("GET /api/records/{id}", func(w http.ResponseWriter, r *http.Request) error {
 		v, e := s.Get(r.Context(), r.PathValue("id"))
 		if e == nil {
