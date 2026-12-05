@@ -91,7 +91,13 @@ function onSearchBeforeInput(e: Event) {
 }
 
 function onGlobalKeydown(e: KeyboardEvent) {
-  if (e.isComposing || e.keyCode === 229) return;
+  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+  if (e.key === "Escape") {
+    if (moreSheetOpen.value || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    router.push("/");
+    return;
+  }
   if (
     e.key === "/" &&
     !e.metaKey &&

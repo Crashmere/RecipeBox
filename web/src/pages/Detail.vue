@@ -9,6 +9,7 @@ import {
   parseStepDuration,
   saveCookSession,
 } from "../cookingUtils";
+import { moreSheetOpen } from "../shell";
 import { type CookLog, type Entry, today } from "../types";
 import Icon from "../components/Icon.vue";
 import Modal from "../components/Modal.vue";
@@ -330,9 +331,25 @@ function onDocumentClick(e: MouseEvent) {
 }
 
 function onWindowKeydown(e: KeyboardEvent) {
-  if (e.key === "Escape" && moreOpen.value) {
+  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+  if (e.key !== "Escape") return;
+  if (moreOpen.value) {
     moreOpen.value = false;
+    return;
   }
+  if (
+    theaterOpen.value ||
+    logOpen.value ||
+    confirmDelete.value ||
+    removeLog.value ||
+    lightbox.value ||
+    moreSheetOpen.value ||
+    document.querySelector("dialog[open]")
+  ) {
+    return;
+  }
+  e.preventDefault();
+  goBack();
 }
 
 function setupHeroObserver() {

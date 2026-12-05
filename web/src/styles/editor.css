@@ -170,6 +170,7 @@
 .ed-form {
   display: flex;
   flex-direction: column;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
 
 .ed-banners {
@@ -205,14 +206,14 @@
   max-width: 960px;
   width: 100%;
   margin: 0 auto;
-  padding: 18px 20px 28px;
+  padding: 18px 20px 36px;
 }
 
 .ed-pantry-shell {
   max-width: 840px;
   width: 100%;
   margin: 0 auto;
-  padding: 20px 20px 28px;
+  padding: 20px 20px 36px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1285,10 +1286,14 @@
 
 /* ---------- Floating Glass Pill Save Dock ---------- */
 .ed-save-dock-wrap {
+  position: sticky;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: var(--z-sticky);
   display: flex;
   justify-content: center;
-  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
-  margin-top: 16px;
+  padding: 0 16px;
+  margin-top: 10px;
+  pointer-events: none;
 }
 
 .ed-save-dock {
@@ -1663,7 +1668,8 @@
   }
 
   .ed-save-dock-wrap {
-    padding: 8px 12px calc(20px + env(safe-area-inset-bottom));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 0 12px;
   }
 
   .ed-save-dock {

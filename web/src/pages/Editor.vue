@@ -34,6 +34,7 @@ import {
   removeOptionItem,
   syncOptionsFromRecord,
 } from "../options";
+import { moreSheetOpen } from "../shell";
 import { type Entry, blank, today } from "../types";
 
 interface IngRow {
@@ -295,9 +296,28 @@ function beforeUnload(e: BeforeUnloadEvent) {
   }
 }
 
+function onWindowKeydown(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+  if (e.key !== "Escape") return;
+  if (
+    bulkIngOpen.value ||
+    bulkStepOpen.value ||
+    diffOpen.value ||
+    leaveTo.value ||
+    moreSheetOpen.value ||
+    document.querySelector("dialog[open]")
+  ) {
+    return;
+  }
+  e.preventDefault();
+  router.push(backTo.value);
+}
+
 window.addEventListener("beforeunload", beforeUnload);
+window.addEventListener("keydown", onWindowKeydown);
 onBeforeUnmount(() => {
   window.removeEventListener("beforeunload", beforeUnload);
+  window.removeEventListener("keydown", onWindowKeydown);
 });
 
 onBeforeRouteLeave((to) => {
