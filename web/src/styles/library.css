@@ -623,31 +623,40 @@
 .wb-card-body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   flex: 1;
   padding: 15px 16px 14px;
   min-width: 0;
 }
 
+.wb-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 24px;
+}
+
 .wb-card-title {
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: 16px;
   font-weight: 600;
   color: var(--rb-ink);
   line-height: 1.38;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wb-card-tags {
+  flex: 1 1 0%;
+  min-width: 0;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: 5px;
   height: 22px;
-  margin-bottom: 8px;
   overflow: hidden;
 }
 
@@ -663,30 +672,6 @@
   line-height: 1.45;
   color: var(--rb-ink-2);
   white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wb-card-tag.is-more {
-  color: var(--rb-ink-3);
-  background: var(--rb-surface-subtle);
-}
-
-.wb-card-sub {
-  font-size: 12px;
-  line-height: 22px;
-  height: 22px;
-  color: var(--rb-ink-3);
-  margin: 0 0 8px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wb-card-sub-spacer {
-  height: 22px;
-  margin-bottom: 8px;
 }
 
 .wb-card-foot {
@@ -805,19 +790,14 @@
 }
 
 .wb-list-tags {
+  flex: 1 1 0%;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 5px;
-  margin-top: 5px;
-}
-
-.wb-list-sub {
-  font-size: 12px;
-  color: var(--rb-ink-3);
-  margin-top: 3px;
-  white-space: nowrap;
+  height: 22px;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .wb-list-meta {
